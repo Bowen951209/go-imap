@@ -117,11 +117,11 @@ func (c *Client) executeSearch(uid bool, criteria *imap.SearchCriteria, charset 
 }
 
 func (c *Client) search(uid bool, criteria *imap.SearchCriteria) (ids []uint32, err error) {
-	ids, status, err := c.executeSearch(uid, criteria, "UTF-8")
-	if status != nil && status.Code == imap.CodeBadCharset {
-		// Some servers don't support UTF-8
-		ids, _, err = c.executeSearch(uid, criteria, "US-ASCII")
-	}
+	// Empty charset is equal to US-ASCII
+	// Mail2000 has invalid behaviour in SEARCH command with CHARSET
+	// argument.
+	ids, _, err = c.executeSearch(uid, criteria, "")
+
 	return
 }
 
